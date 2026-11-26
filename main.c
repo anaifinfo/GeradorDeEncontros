@@ -1,14 +1,30 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
-// Inclua aqui os cabeçalhos necessários das etapas anteriores e da atual
 #include "bestiario.h"
 #include "personagem.h"
 #include "grupo.h"
 #include "encontro.h"
 
-static void exibeMenu(void)
-{
+static void limpaBufferEntrada(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
+
+static int lerInteiro(const char *prompt, int *valor) {
+    printf("%s", prompt);
+    if (scanf("%d", valor) != 1) {
+        limpaBufferEntrada();
+        printf("Entrada invalida.\n");
+        return 0;
+    }
+    limpaBufferEntrada();
+    return 1;
+}
+
+static void exibeMenu(void) {
     printf("\n=== Gerador de Encontros ===\n");
     printf("1 - Selecionar personagens do grupo\n");
     printf("2 - Informar terreno, periodo e dificuldade\n");
@@ -21,65 +37,221 @@ static void exibeMenu(void)
     printf("Escolha uma opcao: ");
 }
 
-int main(void)
-{
-    int opcao;
+static void configuraContexto(ContextoEncontro *contexto) {
+    int escolha = 0;
 
-    // TODO: Inicializar o gerador de números pseudoaleatórios (srand)
-    // TODO: Inicializar e carregar o CadastroPersonagens (Etapa 1)
-    // TODO: Inicializar e carregar o Bestiario (Etapa 2)
-    // TODO: Inicializar o GrupoAventura, ContextoEncontro e ConjuntoPropostas
+    printf("\nTerrenos disponiveis:\n");
+    for (int i = 0; i < MAX_TERRENOS; i++) {
+        printf("  %d - %s\n", i, terrenoParaTexto((Terreno)i));
+    }
+    if (lerInteiro("Escolha o terreno: ", &escolha)) {
+        if (escolha >= 0 && escolha < MAX_TERRENOS) {
+            contexto->terreno = (Terreno)escolha;
+        } else {
+            printf("Terreno invalido. Mantendo o anterior.\n");
+        }
+    }
 
-    do
-    {
+    printf("\nPeriodos disponiveis:\n");
+    printf("  0 - Dia\n");
+    printf("  1 - Noite\n");
+    if (lerInteiro("Escolha o periodo: ", &escolha)) {
+        if (escolha == PERIODO_DIA || escolha == PERIODO_NOITE) {
+            contexto->periodo = (Periodo)escolha;
+        } else {
+            printf("Periodo invalido. Mantendo o anterior.\n");
+        }
+    }
+
+    printf("\nDificuldades disponiveis:\n");
+    printf("  0 - Facil\n");
+    printf("  1 - Media\n");
+    printf("  2 - Dificil\n");
+    if (lerInteiro("Escolha a dificuldade: ", &escolha)) {
+        if (escolha == FACIL || escolha == MEDIA || escolha == DIFICIL) {
+            contexto->dificuldade = (Dificuldade)escolha;
+        } else {
+            printf("Dificuldade invalida. Mantendo a anterior.\n");
+        }
+    }
+}
+
+static void gerenciaGrupoMenu(GrupoAventura *grupo, const CadastroPersonagens *cadastro) {
+    int acao = 0;
+    int idPersonagem = 0;
+
+    printf("\nPersonagens cadastrados:\n");
+    listarPersonagens(cadastro);
+
+    printf("\n1 - Adicionar personagem ao grupo\n");
+    printf("2 - Remover personagem do grupo\n");
+    if (!lerInteiro("Escolha a acao: ", &acao)) {
+        return;
+    }
+
+    if (acao == 1) {
+        if (!lerInteiro("Informe o ID do personagem para adicionar: ", &idPersonagem)) {
+            return;
+        }
+        if (adicionaPersonagemGrupo(grupo, cadastro, idPersonagem)) {
+            printf("Personagem adicionado ao grupo com sucesso.\n");
+        } else {
+            printf("Nao foi possivel adicionar o personagem (ID inexistente, duplicado ou grupo cheio).\n");
+        }
+    } else if (acao == 2) {
+        if (!lerInteiro("Informe o ID do personagem para remover: ", &idPersonagem)) {
+            return;
+        }
+        if (removePersonagemGrupo(grupo, idPersonagem)) {
+            calculaPoderGrupo(grupo, cadastro);
+            printf("Personagem removido do grupo com sucesso.\n");
+        } else {
+            printf("Personagem nao encontrado no grupo.\n");
+        }
+    } else {
+        printf("Acao invalida.\n");
+    }
+}
+
+int main(void) {
+    int opcao = -1;
+
+    CadastroPersonagens cadastro;
+    Bestiario bestiario;
+    GrupoAventura grupo;
+    ContextoEncontro contexto;
+    ConjuntoPropostas propostas;
+
+    srand((unsigned int)time(NULL));
+
+    inicializarCadastro(&cadastro);
+    inicializaBestiario(&bestiario);
+    inicializaGrupo(&grupo);
+
+    contexto.terreno = FLORESTA;
+    contexto.periodo = PERIODO_DIA;
+    contexto.dificuldade = MEDIA;
+
+    propostas.quantidade = 0;
+    propostas.indiceEscolhido = -1;
+
+    /* Se voce tiver um arquivo de bestiario ou cadastro para carregar, chame aqui:
+       carregaBestiario(&bestiario, "bestiario.txt"); */
+
+    do {
         exibeMenu();
 
-        if (scanf("%d", &opcao) != 1)
-        {
+        if (scanf("%d", &opcao) != 1) {
             int caractere;
-            while ((caractere = getchar()) != '\n' && caractere != EOF) {}
-            if (caractere == EOF) break;
-            
+            while ((caractere = getchar()) != '\n' && caractere != EOF) {
+            }
+            if (caractere == EOF) {
+                break;
+            }
             printf("Entrada invalida. Digite um numero entre 0 e 7.\n");
             continue;
         }
+        limpaBufferEntrada();
 
-        switch (opcao)
-        {
-        case 0:
-            printf("Encerrando o gerador de encontros.\n");
-            break;
-        case 1:
-            printf("\n-- Selecionar personagens do grupo --\n");
-            // Lógica para adicionar ou remover IDs no GrupoAventura
-            break;
-        case 2:
-            printf("\n-- Informar terreno, periodo e dificuldade --\n");
-            // Lógica para ler e preencher a struct ContextoEncontro
-            break;
-        case 3:
-            printf("\n-- Exibir grupo e poder total --\n");
-            // Chama exibeGrupo()
-            break;
-        case 4:
-            printf("\n-- Exibir monstros elegiveis --\n");
-            // Filtra os candidatos e os exibe (finalidade didática/depuração)
-            break;
-        case 5:
-            printf("\n-- Gerar tres propostas --\n");
-            // Chama geraPropostas() e exibe o resultado
-            break;
-        case 6:
-            printf("\n-- Escolher proposta do Mestre --\n");
-            // Lê o índice e chama escolheProposta()
-            break;
-        case 7:
-            printf("\n-- Exibir encontro escolhido --\n");
-            // Chama exibeEncontro() passando a proposta selecionada
-            break;
-        default:
-            printf("Opcao invalida. Digite um numero entre 0 e 7.\n");
-            break;
+        switch (opcao) {
+            case 0:
+                printf("Encerrando o gerador de encontros.\n");
+                break;
+
+            case 1:
+                printf("\n-- Selecionar personagens do grupo --\n");
+                gerenciaGrupoMenu(&grupo, &cadastro);
+                break;
+
+            case 2:
+                printf("\n-- Informar terreno, periodo e dificuldade --\n");
+                configuraContexto(&contexto);
+                break;
+
+            case 3:
+                printf("\n-- Exibir grupo e poder total --\n");
+                calculaPoderGrupo(&grupo, &cadastro);
+                exibeGrupo(&grupo, &cadastro);
+                break;
+
+            case 4: {
+                printf("\n-- Exibir monstros elegiveis --\n");
+                ListaCandidatos candidatos;
+                int total = filtraCandidatos(&bestiario, &contexto, &candidatos);
+                const char *textoPeriodo = "Noite";
+                if (contexto.periodo == PERIODO_DIA) {
+                    textoPeriodo = "Dia";
+                }
+                printf("Candidatos encontrados (%s | %s): %d\n",
+                       terrenoParaTexto(contexto.terreno),
+                       textoPeriodo,
+                       total);
+                for (int i = 0; i < candidatos.quantidade; i++) {
+                    const Monstro *m = candidatos.itens[i];
+                    if (m != NULL) {
+                        printf("  [%d] %s | Freq: %s | Poder contextual: %d\n",
+                               m->id,
+                               m->nome,
+                               frequenciaParaTexto(m->frequencia),
+                               poderIndividualContextual(m, &contexto));
+                    }
+                }
+                break;
+            }
+
+            case 5: {
+                printf("\n-- Gerar tres propostas --\n");
+                calculaPoderGrupo(&grupo, &cadastro);
+                int geradas = geraPropostas(&bestiario, &grupo, &contexto, &propostas);
+
+                if (geradas <= 0) {
+                    printf("Nao foi possivel gerar propostas com o grupo e contexto atuais.\n");
+                } else {
+                    int minPoder = 0;
+                    int maxPoder = 0;
+                    calculaFaixaDificuldade(grupo.poderTotal, contexto.dificuldade, &minPoder, &maxPoder);
+                    printf("Faixa de poder alvo: %d a %d (Poder do grupo: %d)\n",
+                           minPoder, maxPoder, grupo.poderTotal);
+
+                    for (int i = 0; i < propostas.quantidade; i++) {
+                        printf("\n>>> Proposta %d <<<\n", i + 1);
+                        exibeEncontro(&propostas.propostas[i], &bestiario);
+                    }
+                }
+                break;
+            }
+
+            case 6: {
+                printf("\n-- Escolher proposta do Mestre --\n");
+                if (propostas.quantidade <= 0) {
+                    printf("Nenhuma proposta gerada ainda. Use a opcao 5 primeiro.\n");
+                } else {
+                    int escolha = 0;
+                    printf("Propostas disponiveis: 1 a %d\n", propostas.quantidade);
+                    if (lerInteiro("Digite o numero da proposta escolhida: ", &escolha)) {
+                        int idx = escolha - 1;
+                        if (escolheProposta(&propostas, idx)) {
+                            printf("Proposta %d selecionada como encontro oficial.\n", escolha);
+                        } else {
+                            printf("Numero de proposta invalido.\n");
+                        }
+                    }
+                }
+                break;
+            }
+
+            case 7:
+                printf("\n-- Exibir encontro escolhido --\n");
+                if (propostas.indiceEscolhido < 0 || propostas.indiceEscolhido >= propostas.quantidade) {
+                    printf("Nenhuma proposta foi escolhida ainda. Use a opcao 6.\n");
+                } else {
+                    exibeEncontro(&propostas.propostas[propostas.indiceEscolhido], &bestiario);
+                }
+                break;
+
+            default:
+                printf("Opcao invalida. Digite um numero entre 0 e 7.\n");
+                break;
         }
     } while (opcao != 0);
 

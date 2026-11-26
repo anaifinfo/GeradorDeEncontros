@@ -59,12 +59,15 @@ int poderIndividualContextual(const Monstro *m, const ContextoEncontro *contexto
 int poderComponente(const Monstro *m, int quantidade, const ContextoEncontro *contexto);
 int calculaPoderEncontro(Encontro *e, const Bestiario *b, const ContextoEncontro *contexto);
 
-// --- Sorteio e geração ---
+// --- Sorteio e geracao ---
 const Monstro *sorteiaMonstroPonderado(const ListaCandidatos *candidatos);
-int tentaGerarEncontro(const Bestiario *b, const ListaCandidatos *candidatos, const ContextoEncontro *contexto, int poderMinimo, int poderMaximo, Encontro *saida);
+int tentaGerarEncontro(const Bestiario *b, const ListaCandidatos *candidatos,
+                       const ContextoEncontro *contexto, int poderMinimo,
+                       int poderMaximo, Encontro *saida);
 int encontrosIguais(const Encontro *a, const Encontro *b);
-int geraPropostas(const Bestiario *b, const GrupoAventura *grupo, const ContextoEncontro *contexto, ConjuntoPropostas *saida);
-int escolheProposta(ConjuntoPropostas conjunto, int opcao);
+int geraPropostas(const Bestiario *b, const GrupoAventura *grupo,
+                  const ContextoEncontro *contexto, ConjuntoPropostas *saida);
+int escolheProposta(ConjuntoPropostas *conjunto, int opcao);
 void exibeEncontro(const Encontro *e, const Bestiario *b);
 
 #endif // ENCONTRO_H

@@ -1,10 +1,9 @@
 #ifndef GRUPO_H
 #define GRUPO_H
 
-#define MAX_PERSONAGENS_GRUPO 6
+#include "personagem.h"
 
-// Declaração opaca para o compilador reconhecer o tipo que virá da Etapa 1
-typedef struct CadastroPersonagens CadastroPersonagens;
+#define MAX_PERSONAGENS_GRUPO 6
 
 typedef struct {
     int idsPersonagens[MAX_PERSONAGENS_GRUPO];

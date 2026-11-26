@@ -73,6 +73,7 @@ Estado consultarEquipamentos(const CadastroPersonagens *cadastro, int idpersonag
 Estado equiparItem(CadastroPersonagens *cadastro, int idPersonagem, int idItem);
 Estado desequiparItem(CadastroPersonagens *cadastro, int idPersonagem, int idItem);
 
+int calcularPoderTotal(const Personagem *p);
 Estado exibirAtributosTotais(const CadastroPersonagens *cadastro, int idPersonagem);
 
 
