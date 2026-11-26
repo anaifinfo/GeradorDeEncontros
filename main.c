@@ -7,6 +7,58 @@
 #include "grupo.h"
 #include "encontro.h"
 
+static void cadastraPersonagensDemonstracao(CadastroPersonagens *cadastro) {
+    const Personagem personagens[] = {
+        {
+            .id = 1,
+            .nome = "Bruna Marteloferro",
+            .raca = ANAO,
+            .classe = GUERREIRO,
+            .nivel = 4,
+            .vidaMaxima = 42,
+            .hp = 42,
+            .ataque = 12,
+            .defesa = 16,
+            .iniciativa = 1,
+            .poder = 35
+        },
+        {
+            .id = 2,
+            .nome = "Liriel Ventoclaro",
+            .raca = ELFO,
+            .classe = MAGO,
+            .nivel = 4,
+            .vidaMaxima = 24,
+            .hp = 24,
+            .ataque = 5,
+            .defesa = 11,
+            .iniciativa = 4,
+            .poder = 45
+        },
+        {
+            .id = 3,
+            .nome = "Caio Valeverde",
+            .raca = HUMANO,
+            .classe = CLERIGO,
+            .nivel = 4,
+            .vidaMaxima = 34,
+            .hp = 34,
+            .ataque = 9,
+            .defesa = 14,
+            .iniciativa = 2,
+            .poder = 40
+        }
+    };
+
+    for (size_t i = 0; i < sizeof(personagens) / sizeof(personagens[0]); i++) {
+        Estado estado = cadastrarPersonagem(cadastro, personagens[i]);
+        if (estado != SUCESSO) {
+            fprintf(stderr, "Erro ao cadastrar personagem de demonstracao (ID %d, estado %d).\n",
+                    personagens[i].id, estado);
+        }
+    }
+}
+
 static void limpaBufferEntrada(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
@@ -125,6 +177,7 @@ int main(void) {
     srand((unsigned int)time(NULL));
 
     inicializarCadastro(&cadastro);
+    cadastraPersonagensDemonstracao(&cadastro);
     inicializaBestiario(&bestiario);
     inicializaGrupo(&grupo);
 
@@ -135,8 +188,13 @@ int main(void) {
     propostas.quantidade = 0;
     propostas.indiceEscolhido = -1;
 
-    /* Se voce tiver um arquivo de bestiario ou cadastro para carregar, chame aqui:
-       carregaBestiario(&bestiario, "bestiario.txt"); */
+    if (!carregaBestiario(&bestiario, "bestiario.txt")) {
+        fprintf(stderr,
+                "Erro: nao foi possivel carregar monstros de bestiario.txt. "
+                "Execute o programa no diretorio do projeto e verifique o arquivo.\n");
+        return EXIT_FAILURE;
+    }
+    printf("Bestiario carregado: %d monstros.\n", bestiario.quantidade);
 
     do {
         exibeMenu();
